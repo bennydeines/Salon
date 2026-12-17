@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#130d11">
+  <title>Salon Nocturne – Poker & Blackjack</title>
+  <meta name="description" content="Texas Hold'em und Blackjack im Browser – allein oder zu zweit im Splitscreen, gegen Bots mit Persönlichkeit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400;1,6..96,700&family=IBM+Plex+Mono:wght@400;500&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='6' width='44' height='52' rx='6' fill='%23f4ebdd'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23b3202c'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- ============================ MENÜ ============================ -->
+  <main id="menu">
+    <header class="brand">
+      <div class="eyebrow">Privater Kartensalon · seit heute Nacht</div>
+      <h1>Salon <b>Nocturne</b></h1>
+      <p>Texas Hold'em und Blackjack – allein oder zu zweit an einem Bildschirm.</p>
+    </header>
+
+    <div class="menu-grid">
+      <div class="game-pick" role="group" aria-label="Spiel wählen">
+        <button type="button" class="game-tile" data-game="poker" aria-pressed="true">
+          <h2>Texas Hold'em</h2>
+          <p>No-Limit-Turnier. Steigende Blinds, Side-Pots, Bots mit Pokerface – oder ohne.</p>
+          <div class="fan" data-fan="poker"></div>
+        </button>
+        <button type="button" class="game-tile" data-game="blackjack" aria-pressed="false">
+          <h2>Blackjack</h2>
+          <p>Shoe mit Schneidekarte, Split, Double, Versicherung. Das Haus zahlt 3 zu 2.</p>
+          <div class="fan" data-fan="blackjack"></div>
+        </button>
+      </div>
+
+      <section class="panel">
+        <h3>Tisch</h3>
+        <div class="settings">
+          <div class="field">
+            <span class="lbl">Modus</span>
+            <div class="seg" data-setting="mode">
+              <button type="button" data-v="single">Allein</button>
+              <button type="button" data-v="coop">Koop · Splitscreen</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="name1">Name Spieler 1</label>
+            <input id="name1" class="text-in" maxlength="14" autocomplete="off">
+          </div>
+          <div class="field coop-only">
+            <label for="name2">Name Spieler 2</label>
+            <input id="name2" class="text-in" maxlength="14" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="bots">Anzahl Bots</label>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="Weniger Bots">−</button>
+              <input id="bots" type="number" inputmode="numeric" min="0" max="8">
+              <button type="button" data-step="1" aria-label="Mehr Bots">+</button>
+            </div>
+            <div class="warn" id="botsWarn" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="botType">Bot-Charaktere</label>
+            <select id="botType" class="text-in"></select>
+            <div class="hint" id="botTypeHint"></div>
+          </div>
+          <div class="field">
+            <span class="lbl">Bot-Tempo</span>
+            <div class="seg" data-setting="speed">
+              <button type="button" data-v="real">Realistisch</button>
+              <button type="button" data-v="fast">Flott</button>
+              <button type="button" data-v="turbo">Turbo</button>
+            </div>
+          </div>
+          <!-- Poker -->
+          <div class="field poker-only">
+            <label for="stack">Startchips</label>
+            <select id="stack" class="text-in"><option value="1000">1.000</option><option value="2000">2.000</option><option value="5000">5.000</option></select>
+          </div>
+          <div class="field poker-only">
+            <label for="blindSpeed">Blinds steigen</label>
+            <select id="blindSpeed" class="text-in">
+              <option value="6">alle 6 Hände (Turbo)</option>
+              <option value="10">alle 10 Hände</option>
+              <option value="15">alle 15 Hände</option>
+              <option value="0">nie (Cash-Game-Gefühl)</option>
+            </select>
+          </div>
+          <!-- Blackjack -->
+          <div class="field bj-only">
+            <label for="bankroll">Budget pro Spieler</label>
+            <select id="bankroll" class="text-in"><option value="500">500</option><option value="1000">1.000</option><option value="5000">5.000</option></select>
+          </div>
+          <div class="field bj-only">
+            <label for="minBet">Tischlimit</label>
+            <select id="minBet" class="text-in"><option value="5">5 – 500</option><option value="10">10 – 1.000</option><option value="25">25 – 2.500</option></select>
+          </div>
+          <div class="field bj-only">
+            <label for="decks">Decks im Shoe</label>
+            <select id="decks" class="text-in"><option value="1">1</option><option value="2">2</option><option value="6">6</option><option value="8">8</option></select>
+          </div>
+          <div class="field bj-only">
+            <span class="lbl">Dealer bei Soft 17</span>
+            <div class="seg" data-setting="h17">
+              <button type="button" data-v="s17">steht</button>
+              <button type="button" data-v="h17">zieht</button>
+            </div>
+          </div>
+          <div class="field bj-only">
+            <span class="lbl">Strategie-Tipps</span>
+            <div class="seg" data-setting="hints">
+              <button type="button" data-v="on">an</button>
+              <button type="button" data-v="off">aus</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Steuerung</h3>
+        <table class="keys-table" id="keysTable"></table>
+        <p class="hint" style="margin-top:10px">Alles funktioniert auch per Maus oder Touch. Im Koop poker siehst du deine Karten nur, solange du sie gedrückt hältst – der Partner sitzt ja daneben.</p>
+      </section>
+
+      <div class="start-row">
+        <p class="fair-note"><b>Echter Zufall:</b> Jedes Deck wird mit Kryptozufall (Web Crypto) und Fisher-Yates gemischt und danach nur noch von oben gezogen. Es gibt keine Glückssteuerung – weder für dich noch für die Bots.</p>
+        <button type="button" class="btn-start" id="startBtn">Platz nehmen</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================ SPIEL ============================ -->
+  <div id="game" class="hidden">
+    <header class="topbar">
+      <div class="logo">Salon <b>Nocturne</b></div>
+      <div class="info" id="info"></div>
+      <div class="ticker" id="ticker" aria-live="polite"></div>
+      <button type="button" class="icon-btn" id="speedBtn" title="Bot-Tempo"></button>
+      <button type="button" class="icon-btn" id="soundBtn" title="Ton an/aus"></button>
+      <button type="button" class="icon-btn" id="menuBtn">Menü</button>
+    </header>
+    <div class="stage" id="stage"></div>
+    <div class="dock" id="dock"></div>
+  </div>
+
+  <canvas id="fx"></canvas>
+  <div id="overlayRoot"></div>
+
+  <!-- Reihenfolge wichtig: klassische Skripte, funktionieren auch per Doppelklick (file://) -->
+  <script src="js/rng.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/bots.js"></script>
+  <script src="js/poker-engine.js"></script>
+  <script src="js/blackjack-engine.js"></script>
+  <script src="js/ui-common.js"></script>
+  <script src="js/poker-ui.js"></script>
+  <script src="js/blackjack-ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
